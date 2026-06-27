@@ -1,0 +1,588 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Dashboard Porsche | Vendas</title>
+  <style>
+    :root {
+      --bg: #050505;
+      --panel: rgba(13, 13, 13, .84);
+      --panel-soft: rgba(255, 255, 255, .075);
+      --text: #f7f7f7;
+      --muted: #b9b9b9;
+      --line: rgba(255, 255, 255, .18);
+      --red: #d5001c;
+      --gold: #c9a15d;
+      --green: #62c99b;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: "Porsche Next", "Arial Narrow", Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      letter-spacing: 0;
+      overflow-x: hidden;
+    }
+    .backdrop {
+      position: fixed;
+      inset: 0;
+      background: linear-gradient(90deg, rgba(0,0,0,.86), rgba(0,0,0,.55), rgba(0,0,0,.9)), var(--hero-img), url("https://images.unsplash.com/photo-1503376780353-7e6692767b70?auto=format&fit=crop&w=1800&q=80");
+      background-size: cover;
+      background-position: center;
+      filter: saturate(.95);
+      transform: scale(1.02);
+      z-index: -2;
+    }
+    .grain {
+      position: fixed;
+      inset: 0;
+      background-image: linear-gradient(rgba(255,255,255,.035) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,.025) 1px, transparent 1px);
+      background-size: 36px 36px;
+      z-index: -1;
+      pointer-events: none;
+    }
+    header {
+      min-height: 72vh;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      padding: 28px clamp(18px, 4vw, 56px) 24px;
+    }
+    nav, .toolbar, .kpis, .chart-grid, .insights, .news, .footer {
+      width: min(1440px, calc(100% - 36px));
+      margin-inline: auto;
+    }
+    nav {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-bottom: 1px solid var(--line);
+      padding-bottom: 18px;
+    }
+    .brand {
+      font-weight: 800;
+      font-size: 24px;
+      letter-spacing: .08em;
+    }
+    .brand span { color: var(--red); }
+    .nav-meta {
+      color: var(--muted);
+      font-size: 13px;
+      text-transform: uppercase;
+      text-align: right;
+      line-height: 1.35;
+    }
+    .hero-copy {
+      width: min(760px, 100%);
+      margin: 11vh 0 5vh;
+    }
+    h1 {
+      margin: 0;
+      font-size: clamp(42px, 8vw, 108px);
+      line-height: .92;
+      font-weight: 800;
+    }
+    .hero-copy p {
+      max-width: 650px;
+      margin: 22px 0 0;
+      color: #e8e8e8;
+      font-size: clamp(16px, 2vw, 21px);
+      line-height: 1.55;
+    }
+    .toolbar {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(150px, 1fr));
+      gap: 12px;
+      padding: 16px;
+      background: rgba(0,0,0,.72);
+      border: 1px solid var(--line);
+      backdrop-filter: blur(18px);
+    }
+    label {
+      display: grid;
+      gap: 6px;
+      color: var(--muted);
+      font-size: 12px;
+      text-transform: uppercase;
+    }
+    select, input {
+      width: 100%;
+      min-height: 40px;
+      border: 1px solid rgba(255,255,255,.22);
+      background: #111;
+      color: var(--text);
+      padding: 0 10px;
+      font: inherit;
+      border-radius: 0;
+    }
+    main {
+      background: linear-gradient(180deg, rgba(0,0,0,.55), #050505 9%);
+      padding: 26px 0 54px;
+    }
+    .kpis {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 14px;
+    }
+    .card, .chart, .insight-panel, .news article {
+      background: var(--panel);
+      border: 1px solid var(--line);
+      backdrop-filter: blur(14px);
+    }
+    .card { padding: 20px; min-height: 126px; }
+    .card small { color: var(--muted); text-transform: uppercase; }
+    .card strong { display: block; margin-top: 12px; font-size: clamp(25px, 3vw, 42px); }
+    .card span { color: var(--muted); font-size: 13px; }
+    .chart-grid {
+      display: grid;
+      grid-template-columns: 1.45fr 1fr;
+      gap: 14px;
+      margin-top: 14px;
+    }
+    .chart {
+      min-height: 428px;
+      padding: 18px;
+      position: relative;
+      overflow: hidden;
+    }
+    .chart.wide { grid-column: 1 / -1; }
+    .chart h2, .insights h2, .news h2 {
+      margin: 0 0 14px;
+      font-size: 17px;
+      text-transform: uppercase;
+      letter-spacing: .08em;
+    }
+    canvas { width: 100%; height: 318px; display: block; }
+    .chart-note {
+      min-height: 44px;
+      margin-top: 12px;
+      padding-top: 12px;
+      border-top: 1px solid rgba(255,255,255,.12);
+      color: var(--muted);
+      font-size: 13px;
+      line-height: 1.35;
+    }
+    .insights {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 14px;
+      margin-top: 14px;
+    }
+    .insight-panel { padding: 20px; }
+    .insight-panel ul { margin: 0; padding-left: 18px; color: #e7e7e7; line-height: 1.55; }
+    .relation-table { width: 100%; border-collapse: collapse; font-size: 14px; }
+    .relation-table th, .relation-table td {
+      text-align: left;
+      padding: 11px 8px;
+      border-bottom: 1px solid rgba(255,255,255,.12);
+    }
+    .relation-table th { color: var(--muted); font-weight: 400; text-transform: uppercase; font-size: 12px; }
+    .news {
+      margin-top: 14px;
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 14px;
+    }
+    .news-head {
+      display: flex;
+      justify-content: space-between;
+      gap: 12px;
+      align-items: end;
+      border-top: 1px solid var(--line);
+      padding-top: 24px;
+    }
+    .news-head p { margin: 0; color: var(--muted); font-size: 13px; }
+    .news-list { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; }
+    .news article { padding: 18px; min-height: 180px; display: flex; flex-direction: column; justify-content: space-between; }
+    .news a { color: var(--text); text-decoration: none; font-size: 18px; line-height: 1.35; }
+    .news time, .news .source { color: var(--muted); font-size: 12px; text-transform: uppercase; }
+    .footer { color: var(--muted); font-size: 12px; margin-top: 28px; }
+    button {
+      min-height: 40px;
+      border: 1px solid var(--red);
+      color: #fff;
+      background: var(--red);
+      font: inherit;
+      cursor: pointer;
+      text-transform: uppercase;
+    }
+    @media (max-width: 980px) {
+      .toolbar, .kpis, .chart-grid, .insights, .news-list { grid-template-columns: 1fr 1fr; }
+      .chart.wide { grid-column: auto; }
+    }
+    @media (max-width: 680px) {
+      header { min-height: auto; gap: 28px; }
+      nav, .news-head { align-items: flex-start; flex-direction: column; }
+      .toolbar, .kpis, .chart-grid, .insights, .news-list { grid-template-columns: 1fr; }
+      canvas { height: 292px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="backdrop" id="backdrop"></div>
+  <div class="grain"></div>
+  <header>
+    <nav>
+      <div class="brand">PORSCHE <span>PERFORMANCE</span></div>
+      <div class="nav-meta">Brasil inspired dashboard | Atualizado pelo filtro ativo</div>
+    </nav>
+    <section class="hero-copy">
+      <h1>Vendas Porsche</h1>
+      <p>Visão executiva com filtros por ano da venda, ano do carro, modelo, forma de pagamento, cidade, estado e faixa de valor. O cenário visual acompanha o modelo selecionado ou o modelo de maior faturamento no recorte.</p>
+    </section>
+    <section class="toolbar" id="filters"></section>
+  </header>
+  <main>
+    <section class="kpis">
+      <div class="card"><small>Faturamento</small><strong id="kpiRevenue">-</strong><span id="kpiRevenueSub"></span></div>
+      <div class="card"><small>Vendas</small><strong id="kpiSales">-</strong><span id="kpiSalesSub"></span></div>
+      <div class="card"><small>Ticket médio</small><strong id="kpiAvg">-</strong><span id="kpiAvgSub"></span></div>
+      <div class="card"><small>Modelo líder</small><strong id="kpiModel">-</strong><span id="kpiModelSub"></span></div>
+    </section>
+    <section class="chart-grid">
+      <div class="chart wide"><h2>Evolução das vendas</h2><canvas id="trend"></canvas><div class="chart-note" id="trendNote"></div></div>
+      <div class="chart"><h2>Faturamento por modelo</h2><canvas id="models"></canvas><div class="chart-note" id="modelsNote"></div></div>
+      <div class="chart"><h2>Estados com maior faturamento</h2><canvas id="states"></canvas><div class="chart-note" id="statesNote"></div></div>
+      <div class="chart"><h2>Tipo de pagamento</h2><canvas id="payments"></canvas><div class="chart-note" id="paymentsNote"></div></div>
+      <div class="chart"><h2>Faixa de valor da venda</h2><canvas id="priceBands"></canvas><div class="chart-note" id="priceBandsNote"></div></div>
+    </section>
+    <section class="insights">
+      <div class="insight-panel"><h2>Sugestões para maximizar vendas</h2><ul id="suggestions"></ul></div>
+      <div class="insight-panel"><h2>Relações modelo x estado</h2><table class="relation-table"><thead><tr><th>Modelo</th><th>Estado</th><th>Receita</th><th>Leitura</th></tr></thead><tbody id="relations"></tbody></table></div>
+    </section>
+    <section class="news">
+      <div class="news-head">
+        <div><h2>Notícias e novidades Porsche</h2><p>Atualização automática a cada 24h, iniciando à 00h no horário local do navegador.</p></div>
+        <button id="refreshNews">Atualizar agora</button>
+      </div>
+      <div class="news-list" id="newsList"></div>
+    </section>
+    <p class="footer">Fonte de dados: planilha sanitizada fornecida. Referência visual: Porsche Brasil. Notícias: Porsche Newsroom via rotina diária com fallback local.</p>
+  </main>
+  <script>
+    const sales = [{"saleDate": "2024-02-28", "saleYear": 2024, "saleMonth": "2024-02", "model": "718 Cayman", "modelYear": 2022, "price": 79500.0, "mileage": 9800, "payment": "Credit Card", "city": "Boston", "state": "MA", "salesperson": "Kevin", "status": "Delivered"}, {"saleDate": "2024-03-14", "saleYear": 2024, "saleMonth": "2024-03", "model": "911 Turbo S", "modelYear": 2024, "price": 235000.0, "mileage": 1200, "payment": "Wire Transfer", "city": "Seattle", "state": "WA", "salesperson": "Amanda Scott", "status": "Delivered"}, {"saleDate": "2024-04-18", "saleYear": 2024, "saleMonth": "2024-04", "model": "Cayenne Coupe", "modelYear": 2023, "price": 112750.0, "mileage": 6400, "payment": "Financing", "city": "Austin", "state": "TX", "salesperson": "Brian Hall", "status": "In Transit"}, {"saleDate": "2024-04-30", "saleYear": 2024, "saleMonth": "2024-04", "model": "Macan S", "modelYear": 2021, "price": 68900.0, "mileage": 28, "payment": "Cash", "city": "Denver", "state": "CO", "salesperson": "Jessica", "status": "Pending"}, {"saleDate": "2024-05-22", "saleYear": 2024, "saleMonth": "2024-05", "model": "Taycan 4S", "modelYear": 2024, "price": 121000.0, "mileage": 0, "payment": "Bank Transfer", "city": "Los Angeles", "state": "CA", "salesperson": "Thomas King", "status": "Delivered"}, {"saleDate": "2024-08-06", "saleYear": 2024, "saleMonth": "2024-08", "model": "Panamera 4", "modelYear": 2023, "price": 104500.0, "mileage": 14500, "payment": "Credit Card", "city": "Miami", "state": "FL", "salesperson": "Lisa Ray", "status": "Cancelled"}, {"saleDate": "2024-07-11", "saleYear": 2024, "saleMonth": "2024-07", "model": "911 Carrera S", "modelYear": 2020, "price": 96300.0, "mileage": 41000, "payment": "Lease", "city": "New York", "state": "NY", "salesperson": "Mark Evans", "status": "Delivered"}, {"saleDate": "2024-07-15", "saleYear": 2024, "saleMonth": "2024-07", "model": "Cayenne E-Hybrid", "modelYear": 2022, "price": 89750.0, "mileage": 11744, "payment": "Wire Transfer", "city": "San Diego", "state": "CA", "salesperson": "Nancy Reed", "status": "Pending Approval"}, {"saleDate": "2024-08-19", "saleYear": 2024, "saleMonth": "2024-08", "model": "718 Boxster", "modelYear": 2021, "price": 73500.0, "mileage": 22300, "payment": "Debit Card", "city": "Chicago", "state": "IL", "salesperson": "George Bell", "status": "Shipped"}, {"saleDate": "2024-09-02", "saleYear": 2024, "saleMonth": "2024-09", "model": "Macan GTS", "modelYear": 2024, "price": 95000.0, "mileage": 3500, "payment": "Financing", "city": "Phoenix", "state": "AZ", "salesperson": "Helen Brooks", "status": "In Transit"}, {"saleDate": "2024-09-17", "saleYear": 2024, "saleMonth": "2024-09", "model": "Taycan Turbo", "modelYear": 2023, "price": 153200.5, "mileage": 11, "payment": "ACH Payment", "city": "Dallas", "state": "TX", "salesperson": "Samuel Price", "status": "Delivered"}, {"saleDate": "2024-10-04", "saleYear": 2024, "saleMonth": "2024-10", "model": "911 GT3", "modelYear": 2024, "price": 241000.0, "mileage": 750, "payment": "Wire Transfer", "city": "Las Vegas", "state": "NV", "salesperson": "Peter Ford", "status": "Pending"}, {"saleDate": "2024-05-11", "saleYear": 2024, "saleMonth": "2024-05", "model": "Panamera Turbo S", "modelYear": 2022, "price": 132000.0, "mileage": 19250, "payment": "Cash", "city": "San Jose", "state": "CA", "salesperson": "Angela Green", "status": "Delivered"}, {"saleDate": "2024-12-12", "saleYear": 2024, "saleMonth": "2024-12", "model": "Cayenne Turbo GT", "modelYear": 2024, "price": 188000.0, "mileage": 2100, "payment": "Crypto Payment", "city": "Houston", "state": "TX", "salesperson": "Victor Stone", "status": "Awaiting Delivery"}, {"saleDate": "2024-12-25", "saleYear": 2024, "saleMonth": "2024-12", "model": "911 Carrera Cabriolet", "modelYear": 2023, "price": 127800.0, "mileage": 12000, "payment": "Credit Card", "city": "Atlanta", "state": "GA", "salesperson": "Rachel Turner", "status": "Delivered"}, {"saleDate": "2025-01-06", "saleYear": 2025, "saleMonth": "2025-01", "model": "Macan", "modelYear": 2021, "price": 58900.0, "mileage": 33700, "payment": "Bank Transfer", "city": "Orlando", "state": "FL", "salesperson": "Chris Moore", "status": "Pending"}, {"saleDate": "2025-01-23", "saleYear": 2025, "saleMonth": "2025-01", "model": "718 Spyder RS", "modelYear": 2024, "price": 164000.0, "mileage": 900, "payment": "Financing", "city": "Portland", "state": "OR", "salesperson": "Laura Hill", "status": "In Transit"}, {"saleDate": "2025-02-14", "saleYear": 2025, "saleMonth": "2025-02", "model": "Taycan Cross Turismo", "modelYear": 2023, "price": 118500.0, "mileage": 7800, "payment": "Wire Transfer", "city": "Charlotte", "state": "NC", "salesperson": "Martin Young", "status": "Delivered"}, {"saleDate": "2025-02-28", "saleYear": 2025, "saleMonth": "2025-02", "model": "Cayenne S", "modelYear": 2022, "price": 91300.0, "mileage": 16000, "payment": "Credit Card", "city": "Nashville", "state": "TN", "salesperson": "Diana Cooper", "status": "Pending"}, {"saleDate": "2025-03-21", "saleYear": 2025, "saleMonth": "2025-03", "model": "911 Targa 4S", "modelYear": 2024, "price": 158750.0, "mileage": 2500, "payment": "Lease", "city": "Minneapolis", "state": "MN", "salesperson": "Steve Gray", "status": "Delivered"}, {"saleDate": "2025-03-28", "saleYear": 2025, "saleMonth": "2025-03", "model": "Panamera", "modelYear": 2020, "price": 72000.0, "mileage": 49000, "payment": "Bank Transfer", "city": "Philadelphia", "state": "PA", "salesperson": "Olivia Ross", "status": "Cancelled"}, {"saleDate": "2025-04-09", "saleYear": 2025, "saleMonth": "2025-04", "model": "Macan Electric", "modelYear": 2025, "price": 86500.0, "mileage": 0, "payment": "Wire Transfer", "city": "San Antonio", "state": "TX", "salesperson": "Patrick Wood", "status": "Delivered"}, {"saleDate": "2025-04-30", "saleYear": 2025, "saleMonth": "2025-04", "model": "911 Dakar", "modelYear": 2024, "price": 270000.0, "mileage": 1050, "payment": "Cash", "city": "Salt Lake City", "state": "UT", "salesperson": "Karen Diaz", "status": "Awaiting Pickup"}, {"saleDate": "2025-05-12", "saleYear": 2025, "saleMonth": "2025-05", "model": "Taycan GTS", "modelYear": 2023, "price": 139000.0, "mileage": 6250, "payment": "Financing", "city": "Raleigh", "state": "NC", "salesperson": "Justin Cox", "status": "In Transit"}, {"saleDate": "2025-06-18", "saleYear": 2025, "saleMonth": "2025-06", "model": "Cayenne", "modelYear": 2021, "price": 76800.0, "mileage": 38400, "payment": "Credit Card", "city": "Detroit", "state": "MI", "salesperson": "Betty Ward", "status": "Delivered"}, {"saleDate": "2025-06-30", "saleYear": 2025, "saleMonth": "2025-06", "model": "718 Cayman GT4 RS", "modelYear": 2024, "price": 173600.0, "mileage": 400, "payment": "Wire Transfer", "city": "Columbus", "state": "OH", "salesperson": "Gary Reed", "status": "Pending"}, {"saleDate": "2025-07-07", "saleYear": 2025, "saleMonth": "2025-07", "model": "911 Carrera GTS", "modelYear": 2022, "price": 119900.0, "mileage": 13600, "payment": "Cash", "city": "Indianapolis", "state": "IN", "salesperson": "Maria Foster", "status": "Delivered"}, {"saleDate": "2025-07-22", "saleYear": 2025, "saleMonth": "2025-07", "model": "Panamera 4 E-Hybrid", "modelYear": 2023, "price": 109250.0, "mileage": 8900, "payment": "Lease", "city": "Fort Worth", "state": "TX", "salesperson": "Harold Bennett", "status": "In Transit"}, {"saleDate": "2025-08-14", "saleYear": 2025, "saleMonth": "2025-08", "model": "Macan T", "modelYear": 2022, "price": 82000.0, "mileage": 21750, "payment": "Wire Transfer", "city": "Jacksonville", "state": "FL", "salesperson": "Teresa Cook", "status": "Delivered"}, {"saleDate": "2025-09-01", "saleYear": 2025, "saleMonth": "2025-09", "model": "Taycan Turbo S", "modelYear": 2025, "price": 214000.0, "mileage": 0, "payment": "Crypto Payment", "city": "San Diego", "state": "CA", "salesperson": "Frank Morgan", "status": "Pending Review"}, {"saleDate": "2025-09-03", "saleYear": 2025, "saleMonth": "2025-09", "model": "911 Carrera", "modelYear": 2024, "price": 124500.0, "mileage": 4800, "payment": "Credit Card", "city": "Tampa", "state": "FL", "salesperson": "Natalie", "status": "Delivered"}, {"saleDate": "2025-09-18", "saleYear": 2025, "saleMonth": "2025-09", "model": "Cayenne S", "modelYear": 2023, "price": 98200.0, "mileage": 12200, "payment": "Bank Transfer", "city": "Sacramento", "state": "CA", "salesperson": "Eric Woods", "status": "Pending"}, {"saleDate": "2025-10-04", "saleYear": 2025, "saleMonth": "2025-10", "model": "Macan", "modelYear": 2022, "price": 67500.0, "mileage": 24100, "payment": "Financing", "city": "Cleveland", "state": "OH", "salesperson": "Patricia Fox", "status": "Delivered"}, {"saleDate": "2025-10-12", "saleYear": 2025, "saleMonth": "2025-10", "model": "Taycan", "modelYear": 2025, "price": 116900.0, "mileage": 0, "payment": "Wire Transfer", "city": "Milwaukee", "state": "WI", "salesperson": "Alan Price", "status": "In Transit"}, {"saleDate": "2025-10-29", "saleYear": 2025, "saleMonth": "2025-10", "model": "Panamera 4S", "modelYear": 2024, "price": 112000.0, "mileage": 10, "payment": "Cash", "city": "Kansas City", "state": "MO", "salesperson": "Sandra Hill", "status": "Delivered"}, {"saleDate": "2025-02-11", "saleYear": 2025, "saleMonth": "2025-02", "model": "718 Boxster", "modelYear": 2021, "price": 74000.0, "mileage": 31000, "payment": "Debit Card", "city": "Omaha", "state": "NE", "salesperson": "Victor Lee", "status": "Cancelled"}, {"saleDate": "2025-11-16", "saleYear": 2025, "saleMonth": "2025-11", "model": "911 Turbo", "modelYear": 2024, "price": 198300.0, "mileage": 2400, "payment": "Wire Transfer", "city": "Albuquerque", "state": "NM", "salesperson": "Monica", "status": "Awaiting Delivery"}, {"saleDate": "2025-11-18", "saleYear": 2025, "saleMonth": "2025-11", "model": "Cayenne Coupe", "modelYear": 2023, "price": 103750.0, "mileage": 6773, "payment": "Wire Transfer", "city": "Tucson", "state": "AZ", "salesperson": "Gregory Adams", "status": "Pending Approval"}, {"saleDate": "2025-11-30", "saleYear": 2025, "saleMonth": "2025-11", "model": "Macan GTS", "modelYear": 2024, "price": 93600.0, "mileage": 5800, "payment": "Financing", "city": "Fresno", "state": "CA", "salesperson": "Laura West", "status": "Shipped"}, {"saleDate": "2025-12-07", "saleYear": 2025, "saleMonth": "2025-12", "model": "Taycan 4S", "modelYear": 2025, "price": 129000.0, "mileage": 0, "payment": "ACH Payment", "city": "Virginia Beach", "state": "VA", "salesperson": "Henry King", "status": "In Transit"}, {"saleDate": "2025-12-22", "saleYear": 2025, "saleMonth": "2025-12", "model": "Panamera Turbo", "modelYear": 2022, "price": 136000.0, "mileage": 18400, "payment": "Credit Card", "city": "Colorado Springs", "state": "CO", "salesperson": "Amber Clark", "status": "Delivered"}, {"saleDate": "2025-12-04", "saleYear": 2025, "saleMonth": "2025-12", "model": "911 GT3 RS", "modelYear": 2024, "price": 286500.0, "mileage": 700, "payment": "Wire Transfer", "city": "Arlington", "state": "TX", "salesperson": "Peter Lane", "status": "Pending"}, {"saleDate": "2026-01-08", "saleYear": 2026, "saleMonth": "2026-01", "model": "Cayenne E-Hybrid", "modelYear": 2023, "price": 92800.0, "mileage": 15000, "payment": "Lease", "city": "Bakersfield", "state": "CA", "salesperson": "Grace Morris", "status": "Delivered"}, {"saleDate": "2026-01-15", "saleYear": 2026, "saleMonth": "2026-01", "model": "Macan T", "modelYear": 2022, "price": 72400.0, "mileage": 19750, "payment": "Cash", "city": "Mesa", "state": "AZ", "salesperson": "Kyle Perry", "status": "Awaiting Pickup"}, {"saleDate": "2026-01-28", "saleYear": 2026, "saleMonth": "2026-01", "model": "Taycan Turbo", "modelYear": 2025, "price": 158500.0, "mileage": 3200, "payment": "Crypto Payment", "city": "Atlanta", "state": "GA", "salesperson": "Megan Reed", "status": "Delivered"}, {"saleDate": "2026-02-03", "saleYear": 2026, "saleMonth": "2026-02", "model": "718 Cayman", "modelYear": 2021, "price": 69900.0, "mileage": 27600, "payment": "Bank Transfer", "city": "Long Beach", "state": "CA", "salesperson": "Carl Simmons", "status": "Pending"}, {"saleDate": "2026-02-28", "saleYear": 2026, "saleMonth": "2026-02", "model": "911 Targa 4", "modelYear": 2024, "price": 141250.0, "mileage": 2100, "payment": "Financing", "city": "Oakland", "state": "CA", "salesperson": "Linda Cole", "status": "In Transit"}, {"saleDate": "2026-02-19", "saleYear": 2026, "saleMonth": "2026-02", "model": "Panamera", "modelYear": 2020, "price": 71500.0, "mileage": 52000, "payment": "Wire Transfer", "city": "Tulsa", "state": "OK", "salesperson": "Martin Brooks", "status": "Delivered"}, {"saleDate": "2026-02-25", "saleYear": 2026, "saleMonth": "2026-02", "model": "Cayenne Turbo", "modelYear": 2023, "price": 146800.0, "mileage": 11300, "payment": "Credit Card", "city": "Wichita", "state": "KS", "salesperson": "Diana Long", "status": "Pending"}, {"saleDate": "2026-03-01", "saleYear": 2026, "saleMonth": "2026-03", "model": "Macan Electric", "modelYear": 2025, "price": 89700.0, "mileage": 0, "payment": "Lease", "city": "New Orleans", "state": "LA", "salesperson": "Steve Ross", "status": "Delivered"}, {"saleDate": "2026-03-14", "saleYear": 2026, "saleMonth": "2026-03", "model": "911 Carrera S", "modelYear": 2022, "price": 104600.0, "mileage": 15900, "payment": "Bank Transfer", "city": "Honolulu", "state": "HI", "salesperson": "Olivia Cruz", "status": "Cancelled"}, {"saleDate": "2026-03-23", "saleYear": 2026, "saleMonth": "2026-03", "model": "Taycan GTS", "modelYear": 2024, "price": 142000.0, "mileage": 6600, "payment": "Wire Transfer", "city": "Anaheim", "state": "CA", "salesperson": "Patrick Wood", "status": "Delivered"}, {"saleDate": "2026-04-08", "saleYear": 2026, "saleMonth": "2026-04", "model": "Cayenne", "modelYear": 2021, "price": 78400.0, "mileage": 40250, "payment": "Cash", "city": "Henderson", "state": "NV", "salesperson": "Karen Stone", "status": "Awaiting Review"}, {"saleDate": "2026-04-30", "saleYear": 2026, "saleMonth": "2026-04", "model": "718 Spyder RS", "modelYear": 2025, "price": 169000.0, "mileage": 850, "payment": "Financing", "city": "Lexington", "state": "KY", "salesperson": "Justin Fox", "status": "In Transit"}, {"saleDate": "2026-04-21", "saleYear": 2026, "saleMonth": "2026-04", "model": "911 Dakar", "modelYear": 2024, "price": 268900.0, "mileage": 1400, "payment": "Credit Card", "city": "Riverside", "state": "CA", "salesperson": "Betty James", "status": "Delivered"}, {"saleDate": "2026-04-29", "saleYear": 2026, "saleMonth": "2026-04", "model": "Panamera 4", "modelYear": 2023, "price": 101300.0, "mileage": 12700, "payment": "Wire Transfer", "city": "Corpus Christi", "state": "TX", "salesperson": "Gary Price", "status": "Pending"}, {"saleDate": "2026-05-05", "saleYear": 2026, "saleMonth": "2026-05", "model": "Macan S", "modelYear": 2021, "price": 66750.0, "mileage": 29800, "payment": "Cash", "city": "St. Louis", "state": "MO", "salesperson": "Maria Green", "status": "Delivered"}, {"saleDate": "2026-05-14", "saleYear": 2026, "saleMonth": "2026-05", "model": "Taycan Cross Turismo", "modelYear": 2024, "price": 127900.0, "mileage": 7500, "payment": "Lease", "city": "Pittsburgh", "state": "PA", "salesperson": "Harold Young", "status": "In Transit"}, {"saleDate": "2026-05-23", "saleYear": 2026, "saleMonth": "2026-05", "model": "Cayenne Turbo GT", "modelYear": 2025, "price": 200000.0, "mileage": 1950, "payment": "Wire Transfer", "city": "Cincinnati", "state": "OH", "salesperson": "Teresa Ward", "status": "Delivered"}, {"saleDate": "2026-06-02", "saleYear": 2026, "saleMonth": "2026-06", "model": "911 Carrera Cabriolet", "modelYear": 2023, "price": 132000.0, "mileage": 8800, "payment": "Crypto Payment", "city": "Anchorage", "state": "AK", "salesperson": "Frank Reed", "status": "Pending Review"}, {"saleDate": "2026-06-15", "saleYear": 2026, "saleMonth": "2026-06", "model": "718 Cayman GT4 RS", "modelYear": 2024, "price": 176400.0, "mileage": 600, "payment": "Credit Card", "city": "Plano", "state": "TX", "salesperson": "Angela Moore", "status": "Delivered"}, {"saleDate": "2026-06-30", "saleYear": 2026, "saleMonth": "2026-06", "model": "Panamera 4 E-Hybrid", "modelYear": 2022, "price": 108500.0, "mileage": 16200, "payment": "Bank Transfer", "city": "Newark", "state": "NJ", "salesperson": "Rachel West", "status": "Cancelled"}, {"saleDate": "2026-07-07", "saleYear": 2026, "saleMonth": "2026-07", "model": "Macan", "modelYear": 2021, "price": 59000.0, "mileage": 36000, "payment": "Financing", "city": "Greensboro", "state": "NC", "salesperson": "Thomas Fox", "status": "Awaiting Delivery"}, {"saleDate": "2026-07-20", "saleYear": 2026, "saleMonth": "2026-07", "model": "Taycan Turbo S", "modelYear": 2025, "price": 218000.0, "mileage": 0, "payment": "Wire Transfer", "city": "Lincoln", "state": "NE", "salesperson": "Lisa Dunn", "status": "Pending"}, {"saleDate": "2026-07-25", "saleYear": 2026, "saleMonth": "2026-07", "model": "Cayenne S", "modelYear": 2024, "price": 99950.0, "mileage": 5300, "payment": "Debit Card", "city": "Jersey City", "state": "NJ", "salesperson": "Brian Allen", "status": "Delivered"}, {"saleDate": "2026-04-08", "saleYear": 2026, "saleMonth": "2026-04", "model": "911 Carrera GTS", "modelYear": 2024, "price": 121750.0, "mileage": 5872, "payment": "Credit Card", "city": "Chandler", "state": "AZ", "salesperson": "George Hall", "status": "Delivered"}, {"saleDate": "2026-08-18", "saleYear": 2026, "saleMonth": "2026-08", "model": "718 Boxster GTS", "modelYear": 2023, "price": 91500.0, "mileage": 13300, "payment": "Lease", "city": "Reno", "state": "NV", "salesperson": "Helen King", "status": "Shipped"}, {"saleDate": "2026-08-31", "saleYear": 2026, "saleMonth": "2026-08", "model": "Panamera Turbo S", "modelYear": 2022, "price": 134000.0, "mileage": 20100, "payment": "Wire Transfer", "city": "Buffalo", "state": "NY", "salesperson": "Samuel Price", "status": "In Transit"}, {"saleDate": "2026-09-09", "saleYear": 2026, "saleMonth": "2026-09", "model": "Macan GTS", "modelYear": 2024, "price": 96800.0, "mileage": 0, "payment": "ACH Payment", "city": "Durham", "state": "NC", "salesperson": "Peter Ford", "status": "Delivered"}, {"saleDate": "2026-09-17", "saleYear": 2026, "saleMonth": "2026-09", "model": "Taycan 4S", "modelYear": 2025, "price": 131600.0, "mileage": 2900, "payment": "Wire Transfer", "city": "Laredo", "state": "TX", "salesperson": "Angela Green", "status": "Pending Approval"}, {"saleDate": "2026-09-28", "saleYear": 2026, "saleMonth": "2026-09", "model": "Cayenne E-Hybrid", "modelYear": 2023, "price": 94300.0, "mileage": 13100, "payment": "Cash", "city": "Madison", "state": "WI", "salesperson": "Victor Stone", "status": "Delivered"}, {"saleDate": "2026-10-06", "saleYear": 2026, "saleMonth": "2026-10", "model": "911 Turbo S", "modelYear": 2025, "price": 242000.0, "mileage": 1100, "payment": "Crypto Payment", "city": "Lubbock", "state": "TX", "salesperson": "Rachel Turner", "status": "Awaiting Pickup"}, {"saleDate": "2026-10-16", "saleYear": 2026, "saleMonth": "2026-10", "model": "718 Cayman S", "modelYear": 2022, "price": 82750.0, "mileage": 22500, "payment": "Credit Card", "city": "Toledo", "state": "OH", "salesperson": "Chris Moore", "status": "Cancelled"}, {"saleDate": "2026-10-29", "saleYear": 2026, "saleMonth": "2026-10", "model": "Macan Electric", "modelYear": 2026, "price": 91300.0, "mileage": 0, "payment": "Wire Transfer", "city": "Irvine", "state": "CA", "salesperson": "Laura Hill", "status": "Delivered"}, {"saleDate": "2026-11-03", "saleYear": 2026, "saleMonth": "2026-11", "model": "Panamera", "modelYear": 2021, "price": 79900.0, "mileage": 44800, "payment": "Financing", "city": "Garland", "state": "TX", "salesperson": "Martin Young", "status": "Pending"}, {"saleDate": "2026-11-30", "saleYear": 2026, "saleMonth": "2026-11", "model": "Cayenne Coupe", "modelYear": 2024, "price": 111000.0, "mileage": 6700, "payment": "Bank Transfer", "city": "Irving", "state": "TX", "salesperson": "Diana Cooper", "status": "In Transit"}, {"saleDate": "2026-12-11", "saleYear": 2026, "saleMonth": "2026-12", "model": "911 Targa 4S", "modelYear": 2023, "price": 156500.0, "mileage": 4200, "payment": "Cash", "city": "Chesapeake", "state": "VA", "salesperson": "Steve Gray", "status": "Delivered"}, {"saleDate": "2026-12-24", "saleYear": 2026, "saleMonth": "2026-12", "model": "Taycan", "modelYear": 2025, "price": 119900.0, "mileage": 1250, "payment": "Lease", "city": "Scottsdale", "state": "AZ", "salesperson": "Olivia Ross", "status": "Pending"}, {"saleDate": "2026-12-28", "saleYear": 2026, "saleMonth": "2026-12", "model": "Macan T", "modelYear": 2022, "price": 73200.0, "mileage": 18600, "payment": "Wire Transfer", "city": "Norfolk", "state": "VA", "salesperson": "Patrick Wood", "status": "Delivered"}, {"saleDate": "2026-12-28", "saleYear": 2026, "saleMonth": "2026-12", "model": "911 GT3", "modelYear": 2024, "price": 224000.0, "mileage": 3000, "payment": "Wire Transfer", "city": "Boise", "state": "ID", "salesperson": "Karen Diaz", "status": "Awaiting Delivery"}, {"saleDate": "2027-01-15", "saleYear": 2027, "saleMonth": "2027-01", "model": "911 Carrera", "modelYear": 2024, "price": 126900.0, "mileage": 7200, "payment": "Credit Card", "city": "Orlando", "state": "FL", "salesperson": "Kevin Brown", "status": "Delivered"}, {"saleDate": "2027-01-29", "saleYear": 2027, "saleMonth": "2027-01", "model": "Cayenne", "modelYear": 2023, "price": 84500.0, "mileage": 21400, "payment": "Bank Transfer", "city": "San Jose", "state": "CA", "salesperson": "Amanda Lee", "status": "Pending"}, {"saleDate": "2027-02-11", "saleYear": 2027, "saleMonth": "2027-02", "model": "Macan S", "modelYear": 2022, "price": 69800.0, "mileage": 26300, "payment": "Financing", "city": "Tampa", "state": "FL", "salesperson": "Brian Hall", "status": "Delivered"}, {"saleDate": "2027-02-28", "saleYear": 2027, "saleMonth": "2027-02", "model": "Taycan 4S", "modelYear": 2025, "price": 132700.0, "mileage": 0, "payment": "Wire Transfer", "city": "Denver", "state": "CO", "salesperson": "Jessica White", "status": "In Transit"}, {"saleDate": "2027-03-05", "saleYear": 2027, "saleMonth": "2027-03", "model": "Panamera", "modelYear": 2021, "price": 81000.0, "mileage": 42, "payment": "Cash", "city": "Austin", "state": "TX", "salesperson": "Thomas King", "status": "Delivered"}, {"saleDate": "2027-03-18", "saleYear": 2027, "saleMonth": "2027-03", "model": "718 Cayman", "modelYear": 2023, "price": 78900.0, "mileage": 17500, "payment": "Debit Card", "city": "Seattle", "state": "WA", "salesperson": "Victor Lee", "status": "Cancelled"}, {"saleDate": "2027-04-02", "saleYear": 2027, "saleMonth": "2027-04", "model": "911 Turbo S", "modelYear": 2026, "price": 249300.0, "mileage": 900, "payment": "Wire Transfer", "city": "Boston", "state": "MA", "salesperson": "Monica Green", "status": "Awaiting Delivery"}, {"saleDate": "2027-04-15", "saleYear": 2027, "saleMonth": "2027-04", "model": "Cayenne Coupe", "modelYear": 2024, "price": 108750.0, "mileage": 5530, "payment": "Wire Transfer", "city": "Phoenix", "state": "AZ", "salesperson": "Gregory Adams", "status": "Pending Approval"}, {"saleDate": "2027-04-30", "saleYear": 2027, "saleMonth": "2027-04", "model": "Macan Electric", "modelYear": 2026, "price": 92600.0, "mileage": 0, "payment": "Financing", "city": "Chicago", "state": "IL", "salesperson": "Laura West", "status": "Shipped"}, {"saleDate": "2027-05-12", "saleYear": 2027, "saleMonth": "2027-05", "model": "Taycan Turbo", "modelYear": 2025, "price": 164000.0, "mileage": 0, "payment": "ACH Payment", "city": "Dallas", "state": "TX", "salesperson": "Henry King", "status": "In Transit"}, {"saleDate": "2027-05-27", "saleYear": 2027, "saleMonth": "2027-05", "model": "Panamera 4S", "modelYear": 2024, "price": 119000.0, "mileage": 13400, "payment": "Credit Card", "city": "San Francisco", "state": "CA", "salesperson": "Amber Clark", "status": "Delivered"}, {"saleDate": "2027-06-04", "saleYear": 2027, "saleMonth": "2027-06", "model": "911 GT3", "modelYear": 2026, "price": 232500.0, "mileage": 1700, "payment": "Wire Transfer", "city": "Las Vegas", "state": "NV", "salesperson": "Peter Lane", "status": "Pending"}, {"saleDate": "2027-06-18", "saleYear": 2027, "saleMonth": "2027-06", "model": "Cayenne E-Hybrid", "modelYear": 2023, "price": 96800.0, "mileage": 14000, "payment": "Lease", "city": "Charlotte", "state": "NC", "salesperson": "Grace Morris", "status": "Delivered"}, {"saleDate": "2027-07-03", "saleYear": 2027, "saleMonth": "2027-07", "model": "Macan T", "modelYear": 2022, "price": 74400.0, "mileage": 20750, "payment": "Cash", "city": "Mesa", "state": "AZ", "salesperson": "Kyle Perry", "status": "Awaiting Pickup"}, {"saleDate": "2027-07-22", "saleYear": 2027, "saleMonth": "2027-07", "model": "Taycan GTS", "modelYear": 2025, "price": 148500.0, "mileage": 5200, "payment": "Crypto Payment", "city": "Atlanta", "state": "GA", "salesperson": "Megan Reed", "status": "Delivered"}, {"saleDate": "2027-08-08", "saleYear": 2027, "saleMonth": "2027-08", "model": "718 Boxster", "modelYear": 2021, "price": 71900.0, "mileage": 29600, "payment": "Bank Transfer", "city": "Long Beach", "state": "CA", "salesperson": "Carl Simmons", "status": "Pending"}, {"saleDate": "2027-08-31", "saleYear": 2027, "saleMonth": "2027-08", "model": "911 Targa 4", "modelYear": 2024, "price": 143250.0, "mileage": 3100, "payment": "Financing", "city": "Oakland", "state": "CA", "salesperson": "Linda Cole", "status": "In Transit"}, {"saleDate": "2027-09-19", "saleYear": 2027, "saleMonth": "2027-09", "model": "Panamera Turbo", "modelYear": 2020, "price": 137500.0, "mileage": 48000, "payment": "Wire Transfer", "city": "Tulsa", "state": "OK", "salesperson": "Martin Brooks", "status": "Delivered"}, {"saleDate": "2027-09-25", "saleYear": 2027, "saleMonth": "2027-09", "model": "Cayenne Turbo GT", "modelYear": 2025, "price": 204800.0, "mileage": 3300, "payment": "Credit Card", "city": "Wichita", "state": "KS", "salesperson": "Diana Long", "status": "Pending"}, {"saleDate": "2027-10-01", "saleYear": 2027, "saleMonth": "2027-10", "model": "911 Dakar", "modelYear": 2024, "price": 271700.0, "mileage": 1050, "payment": "Lease", "city": "New Orleans", "state": "LA", "salesperson": "Steve Ross", "status": "Delivered"}];
+    const fmtMoney = new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'USD', maximumFractionDigits: 0 });
+    const fmtNum = new Intl.NumberFormat('pt-BR');
+    const colors = ['#d5001c', '#ffffff', '#c9a15d', '#62c99b', '#9ca3af', '#525252', '#f97316', '#60a5fa'];
+    const fallbackNews = [
+      { title: 'Porsche Newsroom: novidades globais da marca', link: 'https://newsroom.porsche.com/en.html', date: 'Atualização diária', source: 'Porsche Newsroom' },
+      { title: 'Porsche Brasil: modelos, ofertas e experiências', link: 'https://www.porsche.com/brazil/pt/', date: 'Referência oficial', source: 'Porsche Brasil' },
+      { title: 'Porsche Motorsport e lançamentos recentes', link: 'https://newsroom.porsche.com/en/motorsports.html', date: 'Canal oficial', source: 'Porsche Newsroom' }
+    ];
+    let filtered = sales.slice();
+    const unique = key => [...new Set(sales.map(d => d[key]))].sort((a,b) => String(a).localeCompare(String(b), 'pt-BR', { numeric: true }));
+    const filters = [
+      ['saleYear', 'Ano da venda'], ['modelYear', 'Ano do carro'], ['model', 'Modelo'],
+      ['payment', 'Tipo de pagamento'], ['city', 'Cidade'], ['state', 'Estado']
+    ];
+    const filterEl = document.getElementById('filters');
+    filters.forEach(([key, label]) => {
+      const wrap = document.createElement('label');
+      wrap.textContent = label;
+      const select = document.createElement('select');
+      select.id = key;
+      select.innerHTML = `<option value="">Todos</option>` + unique(key).map(v => `<option>${v}</option>`).join('');
+      select.addEventListener('change', update);
+      wrap.appendChild(select);
+      filterEl.appendChild(wrap);
+    });
+    [['minPrice', 'Valor mínimo'], ['maxPrice', 'Valor máximo']].forEach(([id, label]) => {
+      const wrap = document.createElement('label');
+      wrap.textContent = label;
+      const input = document.createElement('input');
+      input.id = id;
+      input.type = 'number';
+      input.placeholder = id === 'minPrice' ? 'Ex.: 90000' : 'Ex.: 180000';
+      input.addEventListener('input', update);
+      wrap.appendChild(input);
+      filterEl.appendChild(wrap);
+    });
+    const reset = document.createElement('button');
+    reset.textContent = 'Limpar filtros';
+    reset.onclick = () => { document.querySelectorAll('select,input').forEach(el => el.value = ''); update(); };
+    filterEl.appendChild(reset);
+
+    function sum(arr, key='price') { return arr.reduce((a, d) => a + Number(d[key] || 0), 0); }
+    function group(arr, key) {
+      return arr.reduce((acc, d) => {
+        const k = d[key];
+        acc[k] ||= { label: k, count: 0, revenue: 0, prices: [] };
+        acc[k].count += 1; acc[k].revenue += d.price; acc[k].prices.push(d.price);
+        return acc;
+      }, {});
+    }
+    function topBy(arr, key, limit=8) { return Object.values(group(arr, key)).sort((a,b) => b.revenue - a.revenue).slice(0, limit); }
+    function activeModelForBackground() {
+      const modelFilter = document.getElementById('model').value;
+      if (modelFilter) return modelFilter;
+      const top = topBy(filtered, 'model', 1)[0];
+      return top ? top.label : 'Porsche 911';
+    }
+    function setBackdrop(model) {
+      const url = `url("https://source.unsplash.com/1800x1100/?${encodeURIComponent('porsche ' + model)}")`;
+      document.documentElement.style.setProperty('--hero-img', url);
+    }
+    function update() {
+      filtered = sales.filter(d => {
+        const categorical = filters.every(([key]) => !document.getElementById(key).value || String(d[key]) === document.getElementById(key).value);
+        const min = Number(document.getElementById('minPrice').value || 0);
+        const max = Number(document.getElementById('maxPrice').value || Infinity);
+        return categorical && d.price >= min && d.price <= max;
+      });
+      paintKpis();
+      drawAll();
+      paintSuggestions();
+      paintRelations();
+      setBackdrop(activeModelForBackground());
+    }
+    function paintKpis() {
+      const revenue = sum(filtered);
+      const totalRevenue = sum(sales);
+      const topModel = topBy(filtered, 'model', 1)[0] || { label: '-', revenue: 0, count: 0 };
+      document.getElementById('kpiRevenue').textContent = fmtMoney.format(revenue);
+      document.getElementById('kpiRevenueSub').textContent = `${Math.round((revenue / totalRevenue) * 100 || 0)}% do faturamento total`;
+      document.getElementById('kpiSales').textContent = fmtNum.format(filtered.length);
+      document.getElementById('kpiSalesSub').textContent = `${sales.length} registros na base`;
+      document.getElementById('kpiAvg').textContent = fmtMoney.format(revenue / (filtered.length || 1));
+      document.getElementById('kpiAvgSub').textContent = 'Preço médio por venda filtrada';
+      document.getElementById('kpiModel').textContent = topModel.label;
+      document.getElementById('kpiModelSub').textContent = `${fmtMoney.format(topModel.revenue)} em ${topModel.count} venda(s)`;
+    }
+    function setupCanvas(id) {
+      const canvas = document.getElementById(id);
+      const dpr = window.devicePixelRatio || 1;
+      const rect = canvas.getBoundingClientRect();
+      canvas.width = rect.width * dpr; canvas.height = rect.height * dpr;
+      const ctx = canvas.getContext('2d');
+      ctx.scale(dpr, dpr);
+      ctx.clearRect(0, 0, rect.width, rect.height);
+      ctx.font = '12px Arial, sans-serif';
+      ctx.textBaseline = 'middle';
+      ctx.strokeStyle = 'rgba(255,255,255,.16)';
+      ctx.fillStyle = '#f7f7f7';
+      return { ctx, w: rect.width, h: rect.height };
+    }
+    function compactMoney(value) {
+      const abs = Math.abs(value);
+      if (abs >= 1000000) return `US$ ${(value / 1000000).toFixed(1).replace('.', ',')} mi`;
+      if (abs >= 1000) return `US$ ${(value / 1000).toFixed(0)} mil`;
+      return fmtMoney.format(value);
+    }
+    function shortText(text, max) {
+      const clean = String(text);
+      return clean.length > max ? clean.slice(0, Math.max(0, max - 1)) + '…' : clean;
+    }
+    function fitText(ctx, text, maxWidth) {
+      let value = String(text);
+      if (ctx.measureText(value).width <= maxWidth) return value;
+      while (value.length > 2 && ctx.measureText(value + '…').width > maxWidth) value = value.slice(0, -1);
+      return value + '…';
+    }
+    function note(id, text) {
+      const el = document.getElementById(id + 'Note');
+      if (el) el.textContent = text;
+    }
+    function chartArea(w, h, left=86, right=26, top=22, bottom=50) {
+      return { left, right, top, bottom, width: Math.max(40, w - left - right), height: Math.max(40, h - top - bottom) };
+    }
+    function axes(ctx, w, h, max, area = chartArea(w, h)) {
+      ctx.save();
+      ctx.strokeStyle = 'rgba(255,255,255,.13)';
+      ctx.fillStyle = '#9f9f9f';
+      ctx.lineWidth = 1;
+      ctx.font = '11px Arial, sans-serif';
+      for (let i = 0; i <= 4; i++) {
+        const y = area.top + area.height - (area.height * i / 4);
+        ctx.beginPath(); ctx.moveTo(area.left, y); ctx.lineTo(w - area.right, y); ctx.stroke();
+        ctx.fillText(compactMoney(max * i / 4), 4, y);
+      }
+      ctx.strokeStyle = 'rgba(255,255,255,.28)';
+      ctx.beginPath(); ctx.moveTo(area.left, area.top); ctx.lineTo(area.left, area.top + area.height); ctx.lineTo(w - area.right, area.top + area.height); ctx.stroke();
+      ctx.restore();
+    }
+    function drawLine(id, data) {
+      const {ctx, w, h} = setupCanvas(id);
+      if (!data.length) return empty(ctx, w, h);
+      const max = Math.max(...data.map(d => d.revenue), 1);
+      const area = chartArea(w, h, 92, 30, 28, 58);
+      axes(ctx, w, h, max, area);
+      const step = area.width / Math.max(data.length - 1, 1);
+      ctx.strokeStyle = '#d5001c'; ctx.lineWidth = 3; ctx.beginPath();
+      data.forEach((d, i) => {
+        const x = area.left + i * step, y = area.top + area.height - (d.revenue / max) * area.height;
+        i ? ctx.lineTo(x, y) : ctx.moveTo(x, y);
+      });
+      ctx.stroke();
+      data.forEach((d, i) => {
+        const x = area.left + i * step, y = area.top + area.height - (d.revenue / max) * area.height;
+        ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.arc(x, y, 4, 0, Math.PI * 2); ctx.fill();
+        if (i % Math.ceil(data.length / 8 || 1) === 0 || i === data.length - 1) {
+          ctx.save();
+          ctx.translate(x, h - 22);
+          ctx.rotate(-Math.PI / 8);
+          ctx.fillStyle = '#b9b9b9';
+          ctx.font = '11px Arial, sans-serif';
+          ctx.fillText(d.label.slice(2), -18, 0);
+          ctx.restore();
+        }
+      });
+      const peak = data.reduce((best, d) => d.revenue > best.revenue ? d : best, data[0]);
+      note(id, `Pico em ${peak.label}: ${compactMoney(peak.revenue)}. Total filtrado: ${compactMoney(sum(filtered))} em ${filtered.length} venda(s).`);
+    }
+    function drawBars(id, data) {
+      const {ctx, w, h} = setupCanvas(id);
+      if (!data.length) return empty(ctx, w, h);
+      const max = Math.max(...data.map(d => d.revenue), 1);
+      const area = chartArea(w, h, Math.min(170, Math.max(105, w * .30)), 88, 18, 22);
+      const row = area.height / data.length;
+      ctx.strokeStyle = 'rgba(255,255,255,.09)';
+      for (let i = 0; i <= 3; i++) {
+        const x = area.left + area.width * i / 3;
+        ctx.beginPath(); ctx.moveTo(x, area.top); ctx.lineTo(x, area.top + area.height); ctx.stroke();
+      }
+      data.forEach((d, i) => {
+        const y = area.top + i * row + 4, bh = Math.max(12, row - 10), rawWidth = area.width * d.revenue / max;
+        const bw = d.revenue > 0 ? Math.max(3, rawWidth) : 0;
+        const cy = y + bh / 2;
+        ctx.fillStyle = '#e8e8e8';
+        ctx.font = '12px Arial, sans-serif';
+        ctx.fillText(fitText(ctx, d.label, area.left - 16), 4, cy);
+        ctx.fillStyle = colors[i % colors.length];
+        ctx.fillRect(area.left, y, bw, bh);
+        ctx.fillStyle = '#050505';
+        if (bw > 54) ctx.fillText(`${d.count}x`, area.left + 8, cy);
+        ctx.fillStyle = '#d7d7d7';
+        const valueX = area.left + bw + 8;
+        if (valueX > w - 82) {
+          ctx.textAlign = 'right';
+          ctx.fillText(compactMoney(d.revenue), w - 4, cy);
+          ctx.textAlign = 'left';
+        } else {
+          ctx.fillText(compactMoney(d.revenue), valueX, cy);
+        }
+      });
+      const leader = data.reduce((best, d) => d.revenue > best.revenue ? d : best, data[0]);
+      note(id, `${leader.label} lidera com ${compactMoney(leader.revenue)} em ${leader.count} venda(s). Exibindo ${data.length} item(ns) do recorte.`);
+    }
+    function drawDonut(id, data) {
+      const {ctx, w, h} = setupCanvas(id);
+      if (!data.length) return empty(ctx, w, h);
+      const total = sum(data, 'revenue'); let a = -Math.PI / 2;
+      const cx = w * .34, cy = h * .50, r = Math.min(w, h) * .27;
+      data.forEach((d, i) => {
+        const next = a + Math.PI * 2 * d.revenue / total;
+        ctx.beginPath(); ctx.moveTo(cx, cy); ctx.arc(cx, cy, r, a, next); ctx.closePath(); ctx.fillStyle = colors[i % colors.length]; ctx.fill(); a = next;
+      });
+      ctx.globalCompositeOperation = 'destination-out'; ctx.beginPath(); ctx.arc(cx, cy, r * .58, 0, Math.PI * 2); ctx.fill(); ctx.globalCompositeOperation = 'source-over';
+      ctx.fillStyle = '#fff'; ctx.font = '700 18px Arial, sans-serif'; ctx.textAlign = 'center';
+      ctx.fillText(`${filtered.length}`, cx, cy - 8);
+      ctx.fillStyle = '#b9b9b9'; ctx.font = '11px Arial, sans-serif'; ctx.fillText('vendas', cx, cy + 12);
+      ctx.textAlign = 'left';
+      data.forEach((d, i) => {
+        const y = 28 + i * 38;
+        const pct = total ? Math.round(d.revenue / total * 100) : 0;
+        ctx.fillStyle = colors[i % colors.length]; ctx.fillRect(w * .62, y - 7, 11, 11);
+        ctx.fillStyle = '#e8e8e8'; ctx.font = '12px Arial, sans-serif';
+        ctx.fillText(fitText(ctx, d.label, w * .30), w * .62 + 18, y);
+        ctx.fillStyle = '#b9b9b9'; ctx.font = '11px Arial, sans-serif';
+        ctx.fillText(`${pct}% | ${compactMoney(d.revenue)} | ${d.count}x`, w * .62 + 18, y + 16);
+      });
+      const leader = data[0];
+      note(id, `${leader.label} concentra ${Math.round(leader.revenue / total * 100)}% do faturamento filtrado por pagamento.`);
+    }
+    function empty(ctx, w, h) {
+      ctx.fillStyle = '#b9b9b9';
+      ctx.font = '13px Arial, sans-serif';
+      ctx.fillText('Nenhum dado para o filtro selecionado', 24, h / 2);
+    }
+    function monthlyData() {
+      return Object.values(group(filtered, 'saleMonth')).sort((a,b) => a.label.localeCompare(b.label));
+    }
+    function priceBands() {
+      const bands = [['< 90k', 0, 90000], ['90k-130k', 90000, 130000], ['130k-180k', 130000, 180000], ['180k+', 180000, Infinity]];
+      return bands.map(([label, min, max]) => {
+        const arr = filtered.filter(d => d.price >= min && d.price < max);
+        return { label, count: arr.length, revenue: sum(arr) };
+      });
+    }
+    function drawAll() {
+      drawLine('trend', monthlyData());
+      drawBars('models', topBy(filtered, 'model', 7));
+      drawBars('states', topBy(filtered, 'state', 7));
+      drawDonut('payments', topBy(filtered, 'payment', 6));
+      drawBars('priceBands', priceBands());
+    }
+    function paintSuggestions() {
+      const model = topBy(filtered, 'model', 1)[0];
+      const state = topBy(filtered, 'state', 1)[0];
+      const pay = topBy(filtered, 'payment', 1)[0];
+      const premium = filtered.filter(d => d.price >= 180000).length;
+      const cityCount = Object.keys(group(filtered, 'city')).length;
+      const ideas = [
+        model ? `Priorizar disponibilidade e campanhas para ${model.label}, responsável por ${fmtMoney.format(model.revenue)} no recorte.` : 'Ampliar a amostra para identificar modelos líderes.',
+        state ? `Investigar por que ${state.label} concentra maior faturamento e replicar argumentos comerciais em estados semelhantes.` : 'Sem estado dominante no filtro atual.',
+        pay ? `A forma ${pay.label} lidera o recorte; alinhar ofertas financeiras e SLA de aprovação com esse comportamento.` : 'Sem padrão de pagamento claro.',
+        `${premium} venda(s) acima de US$ 180 mil sugerem oportunidade de pacote premium, personalização e pós-venda de alto valor.`,
+        `${cityCount} cidade(s) no recorte: use geolocalização para separar campanhas de conquista, fidelização e test-drive.`
+      ];
+      document.getElementById('suggestions').innerHTML = ideas.map(i => `<li>${i}</li>`).join('');
+    }
+    function paintRelations() {
+      const pairs = {};
+      filtered.forEach(d => {
+        const key = `${d.model}|${d.state}`;
+        pairs[key] ||= { model: d.model, state: d.state, revenue: 0, count: 0 };
+        pairs[key].revenue += d.price; pairs[key].count += 1;
+      });
+      const rows = Object.values(pairs).sort((a,b) => b.revenue - a.revenue).slice(0, 6);
+      document.getElementById('relations').innerHTML = rows.map(r => {
+        const reading = r.count > 1 ? 'Demanda recorrente: reforçar estoque e mídia regional.' : 'Venda pontual: validar origem do lead e perfil local.';
+        return `<tr><td>${r.model}</td><td>${r.state}</td><td>${fmtMoney.format(r.revenue)}</td><td>${reading}</td></tr>`;
+      }).join('') || '<tr><td colspan="4">Nenhum dado para avaliar.</td></tr>';
+    }
+    function renderNews(items) {
+      document.getElementById('newsList').innerHTML = items.slice(0, 3).map(item => `
+        <article>
+          <div><span class="source">${item.source || 'Porsche'}</span><h3><a href="${item.link}" target="_blank" rel="noopener">${item.title}</a></h3></div>
+          <time>${item.date || ''}</time>
+        </article>`).join('');
+    }
+    async function loadNews(force=false) {
+      const today = new Date().toLocaleDateString('sv-SE');
+      const cached = JSON.parse(localStorage.getItem('porscheNews') || 'null');
+      if (!force && cached && cached.date === today) return renderNews(cached.items);
+      renderNews(cached?.items?.length ? cached.items : fallbackNews);
+      try {
+        const rss = 'https://newsroom.porsche.com/en/rss.xml';
+        const proxy = `https://api.allorigins.win/raw?url=${encodeURIComponent(rss)}`;
+        const text = await fetch(proxy, { cache: 'no-store' }).then(r => r.text());
+        const xml = new DOMParser().parseFromString(text, 'text/xml');
+        const items = [...xml.querySelectorAll('item')].slice(0, 6).map(item => ({
+          title: item.querySelector('title')?.textContent || 'Porsche Newsroom',
+          link: item.querySelector('link')?.textContent || 'https://newsroom.porsche.com/en.html',
+          date: item.querySelector('pubDate')?.textContent ? new Date(item.querySelector('pubDate').textContent).toLocaleDateString('pt-BR') : today,
+          source: 'Porsche Newsroom'
+        }));
+        if (!items.length) throw new Error('RSS vazio');
+        localStorage.setItem('porscheNews', JSON.stringify({ date: today, items }));
+        renderNews(items);
+      } catch (e) {
+        renderNews(fallbackNews);
+      }
+    }
+    function scheduleMidnightRefresh() {
+      const now = new Date();
+      const next = new Date(now);
+      next.setHours(24, 0, 0, 0);
+      setTimeout(() => { loadNews(true); scheduleMidnightRefresh(); }, next - now);
+    }
+    document.getElementById('refreshNews').onclick = () => loadNews(true);
+    window.addEventListener('resize', drawAll);
+    update();
+    loadNews();
+    scheduleMidnightRefresh();
+  </script>
+</body>
+</html>
